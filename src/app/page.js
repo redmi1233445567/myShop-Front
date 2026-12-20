@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Footer from "@/components/Footer";
+import GuideSection from "@/components/GuideSection";
 import {
   Bell,
+  BookOpen,
   Menu,
   X,
   Plus,
@@ -404,6 +406,7 @@ export default function HomePage() {
       badge: totalDebt > 0 ? totalDebt.toLocaleString() : null,
       amber: true,
     },
+    { id: "guide", label: "دليل الاستخدام", icon: BookOpen },
   ];
 
   const headerMeta = {
@@ -422,6 +425,10 @@ export default function HomePage() {
     purchases: {
       title: "الموردين والتوريدات",
       sub: "حسابات الموردين، فواتير التوريد، وتسجيل الدفعات الجزئية",
+    },
+    guide: {
+      title: "دليل الاستخدام",
+      sub: "شرح تفصيلي مدعوم بالصور لكل أقسام النظام والفواتير",
     },
   }[activeTab];
 
@@ -1132,6 +1139,16 @@ export default function HomePage() {
                 loadSales(salesPeriod, nextVal);
               }}
               onOpenSaleModal={() => setOpenSaleModal(true)}
+            />
+          )}
+
+          {/* GUIDE TAB */}
+          {activeTab === "guide" && (
+            <GuideSection
+              onNavigateTab={(tab) => {
+                setActiveTab(tab);
+                setSidebarOpen(false);
+              }}
             />
           )}
         </div>
