@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --bg: #050505;
+  --sidebar: #080808;
+  --card: #0c0c0c;
+  --border: #1e1e1e;
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --grid-size: 48px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  position: relative;
+  background-color: var(--bg);
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+/* خلفية المربعات الثابتة على كامل الصفحة */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, #000 50%, transparent 100%);
+}
+
+/* كلاس مساعد لو حبيت تطبق المربعات على عنصر محدد */
+.dz-grid-bg {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+/* البطاقات مع Hover ناعم وتوهج خفيف */
+.dz-card {
+  background: rgba(12, 12, 12, 0.92);
+  border: 1px solid #1e1e1e;
+  border-radius: 14px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.dz-card:hover {
+  transform: translateY(-2px);
+  border-color: #2f2f2f;
+  box-shadow: 0 12px 30px -15px rgba(0, 112, 243, 0.25);
+}
+
+.dz-card-alert {
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.16) 0%, #0c0c0c 100%);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 14px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.dz-card-alert:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -15px rgba(239, 68, 68, 0.35);
+}
+
+/* أنيميشن ظهور الصفحات والبطاقات */
+@keyframes dzFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dzProgressGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dzPulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.25);
+  }
+}
+
+.animate-dz-up {
+  animation: dzFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* تأخير متدرج للبطاقات (Stagger) */
+.delay-1 { animation-delay: 0.05s; }
+.delay-2 { animation-delay: 0.1s; }
+.delay-3 { animation-delay: 0.15s; }
+.delay-4 { animation-delay: 0.2s; }
+.delay-5 { animation-delay: 0.25s; }
+.delay-6 { animation-delay: 0.3s; }
+
+/* أنيميشن شريط التقدم (الأكثر مبيعاً) */
+.dz-bar-fill {
+  transform-origin: right center;
+  animation: dzProgressGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* نبض نقطة حالة الاتصال */
+.dz-pulse-dot {
+  animation: dzPulseDot 2s ease-in-out infinite;
 }
