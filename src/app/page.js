@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Footer from "@/components/Footer";
 import {
   Bell,
+  Menu,
+  X,
   Plus,
   Wallet,
   FolderPlus,
@@ -95,6 +97,7 @@ function normalizeSalesResponse(data) {
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stats, setStats] = useState(null);
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
@@ -182,6 +185,14 @@ export default function HomePage() {
     setCurrentMonthKey(monthKey);
     loadAll();
     loadSales("day", today);
+  }, []);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") setSidebarOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   const inventoryValue = useMemo(() => {
@@ -416,18 +427,41 @@ export default function HomePage() {
 
   return (
     <div dir="rtl" className="min-h-screen flex flex-row text-white">
-      {/* Right Sidebar (First in RTL flex-row) */}
-      <aside className="w-64 shrink-0 border-l border-[#1a1a1a] bg-[#080808]/95 p-4 flex flex-col justify-between text-right">
+      {/* Backdrop on small screens */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Responsive Sidebar (Drawer on small screens, static on lg+) */}
+      <aside
+        className={`fixed inset-y-0 right-0 z-50 w-64 shrink-0 border-l border-[#1a1a1a] bg-[#080808]/95 p-4 flex flex-col justify-between text-right transition-transform duration-300 ease-out lg:static lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         <div className="space-y-6">
           <div className="flex items-center justify-between px-1">
             <div>
-              <div className="text-sm font-bold leading-tight">المتقين</div>
+              <div className="text-sm font-bold leading-tight">دار الزين</div>
               <div className="text-[11px] text-zinc-500">
-                Elmotaqen Inventory
+                Dar Al-Zain Inventory
               </div>
             </div>
-            <div className="h-9 w-9 rounded-xl border border-[#242424] bg-[#111] flex items-center justify-center">
-              <Diamond size={17} className="text-zinc-200" />
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="h-9 w-9 rounded-xl border border-[#242424] bg-[#111] flex items-center justify-center text-zinc-400 hover:text-white lg:hidden"
+                aria-label="إغلاق القائمة"
+              >
+                <X size={17} />
+              </button>
+              <div className="h-9 w-9 rounded-xl border border-[#242424] bg-[#111] flex items-center justify-center">
+                <Diamond size={17} className="text-zinc-200" />
+              </div>
             </div>
           </div>
 
@@ -441,7 +475,10 @@ export default function HomePage() {
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setSidebarOpen(false);
+                  }}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition ${
                     active
                       ? "bg-[#161616] text-white border border-[#2a2a2a]"
@@ -478,6 +515,7 @@ export default function HomePage() {
                 setEditingCategory(null);
                 setCategoryParentId(null);
                 setOpenCategoryModal(true);
+                setSidebarOpen(false);
               }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-[#111] transition text-right"
             >
@@ -485,21 +523,30 @@ export default function HomePage() {
               جديد
             </button>
             <button
-              onClick={() => setOpenProductModal(true)}
+              onClick={() => {
+                setOpenProductModal(true);
+                setSidebarOpen(false);
+              }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-[#111] transition text-right"
             >
               <PackagePlus size={15} className="text-violet-400" /> إضافة منتج
               جديد
             </button>
             <button
-              onClick={() => setOpenSaleModal(true)}
+              onClick={() => {
+                setOpenSaleModal(true);
+                setSidebarOpen(false);
+              }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-[#111] transition text-right"
             >
               <ShoppingBag size={15} className="text-emerald-400" /> تسجيل عملية
               بيع
             </button>
             <button
-              onClick={() => setOpenPurchaseModal(true)}
+              onClick={() => {
+                setOpenPurchaseModal(true);
+                setSidebarOpen(false);
+              }}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-zinc-300 hover:bg-[#111] transition text-right"
             >
               <FilePlus2 size={15} className="text-amber-400" /> فاتورة توريد
@@ -527,11 +574,22 @@ export default function HomePage() {
         <div className="space-y-5 flex-1">
           {/* Top Bar */}
           <header className="flex flex-wrap items-center justify-between gap-4 animate-dz-up">
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">
-                {headerMeta.title}
-              </h1>
-              <p className="text-xs text-zinc-500">{headerMeta.sub}</p>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                className="inline-flex items-center justify-center h-9 w-9 rounded-lg border border-[#222] bg-[#0c0c0c] text-zinc-300 hover:bg-[#141414] transition lg:hidden"
+                aria-label="فتح القائمة"
+                title="القائمة"
+              >
+                <Menu size={17} />
+              </button>
+              <div>
+                <h1 className="text-xl font-bold tracking-tight">
+                  {headerMeta.title}
+                </h1>
+                <p className="text-xs text-zinc-500">{headerMeta.sub}</p>
+              </div>
             </div>
 
             <div className="flex items-center gap-2.5">
@@ -865,7 +923,7 @@ export default function HomePage() {
                     <div>
                       <h2 className="text-sm font-bold text-white flex items-center gap-1.5">
                         <Flame size={15} className="text-orange-400" />
-                        الأكثر مبيعاً في المتقين
+                        الأكثر مبيعاً في دار الزين
                       </h2>
                       <p className="text-[11px] text-zinc-500">
                         أعلى المنتجات إيراداً وحركة
@@ -1078,7 +1136,7 @@ export default function HomePage() {
           )}
         </div>
 
-        <Footer handle="HmadaRedmi" className="mt-8" />
+        <Footer brandName="دار الزين" handle="HmadaRedmi" className="mt-8" />
       </main>
 
       {/* Modals */}
